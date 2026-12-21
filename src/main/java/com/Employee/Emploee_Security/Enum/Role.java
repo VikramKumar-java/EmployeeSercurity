@@ -10,6 +10,7 @@ import java.util.Set;
 
 @Getter
 @AllArgsConstructor
+//define a fixed set of predefined constants.
 public enum Role {
     ADMIN(Set.of(Permessions.EMPLOYE_CREATE,
             Permessions.EMPLOYE_DELETE,

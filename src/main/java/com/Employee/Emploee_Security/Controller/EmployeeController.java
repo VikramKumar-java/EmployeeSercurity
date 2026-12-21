@@ -14,21 +14,21 @@ public class EmployeeController {
     }
 
     // Only users with EMPLOYEE_READ permission
-    @PreAuthorize("hasAuthority('EMPLOYEE_READ')")
+    @PreAuthorize("hasAuthority('EMPLOYE_READ')")
     @GetMapping("/read")
     public String readEmployee() {
         return "You have permission to READ employee details.";
     }
 
     // Only users with EMPLOYEE_UPDATE permission
-    @PreAuthorize("hasAuthority('EMPLOYEE_UPDATE')")
+    @PreAuthorize("hasAuthority('EMPLOYE_UPDATE')")
     @PutMapping("/update")
     public String updateEmployee() {
         return "You have permission to UPDATE employee details.";
     }
 
     // Only users with EMPLOYEE_DELETE permission
-    @PreAuthorize("hasAuthority('EMPLOYEE_DELETE')")
+    @PreAuthorize("hasAuthority('EMPLOYE_DELETE')")
     @DeleteMapping("/delete")
     public String deleteEmployee() {
         return "You have permission to DELETE employee details.";

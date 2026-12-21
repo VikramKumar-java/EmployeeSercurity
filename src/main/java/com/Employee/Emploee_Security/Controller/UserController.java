@@ -5,7 +5,6 @@ import com.Employee.Emploee_Security.Entity.UserEntity;
 import com.Employee.Emploee_Security.Enum.Role;
 import com.Employee.Emploee_Security.Repository.UserRepo;
 import com.Employee.Emploee_Security.SpringSecurity.JWT_Service;
-import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,10 +26,10 @@ public class UserController {
     @Autowired
     private AuthenticationManager authenticationManager;
 
-     @PostMapping("/encodePassword")
+    @PostMapping("/encodePassword")
     public void saveUserWithPasswordEcoder(@RequestParam String username,
                                            @RequestParam String password,
-                                           @RequestParam Role role){
+                                           @RequestParam Role role) {
         UserEntity userEntity = new UserEntity();
         userEntity.setUsername(username);
         userEntity.setPassword(passwordEncoder.encode(password));
@@ -40,19 +39,26 @@ public class UserController {
         userRepo.save(userEntity);
 
     }
+
     @PostMapping("/authenticate")
-    public  String authenticate(@RequestBody AuthRequest authRequest) {
+    public String authenticate(@RequestBody AuthRequest authRequest) {
 
         Authentication authenticate = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authRequest.getUsername(),
                 authRequest.getPassword()));
         if (authenticate.isAuthenticated()) {
-            String role = authenticate
-                    .getAuthorities()
-                    .iterator()
-                    .next()
-                    .getAuthority()
-                    .replace("ROLE_", "");
-            return jwtService.generateToken(authRequest.getUsername(),role);
+            String role = authenticate.getAuthorities()
+                    .stream()
+                    .filter(authority ->
+                            authority.getAuthority().startsWith("ROLE_"))
+                    .map(authority ->
+                            authority.getAuthority().replace("ROLE_", ""))
+                    .findFirst()
+                    .orElseThrow(() ->
+                            new RuntimeException("Role not found"));
+            return jwtService.generateToken(
+                    authRequest.getUsername(),
+                    role
+            );
         }
         return null;
     }

@@ -36,7 +36,9 @@ public class UserService implements UserDetailsService {
         UserEntity user = getUserBYUsername(username);
 
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(user.getRole().name()));
+        authorities.add(
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
+        );
         user.getRole().getPermessions().forEach(permessions ->
                 authorities.add(new SimpleGrantedAuthority(permessions.name())));
         return User.builder()

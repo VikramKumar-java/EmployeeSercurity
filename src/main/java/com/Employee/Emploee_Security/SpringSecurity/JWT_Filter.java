@@ -22,22 +22,29 @@ import java.util.List;
 public class JWT_Filter extends OncePerRequestFilter {
     @Autowired
     private JWT_Service jwtService;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String autHeader = request.getHeader("Authorization");
         String token = null;
-        if(autHeader!=null && autHeader.startsWith("Bearer ")){
+        if (autHeader != null && autHeader.startsWith("Bearer ")) {
             token = autHeader.substring(7);
         }
-        if(token !=null && SecurityContextHolder.getContext().getAuthentication()==null){
+        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             Claims claims = jwtService.validAndExtractAllClaims(token);
-            Role role = Role.valueOf(claims.get("Role",String.class));
-            List<SimpleGrantedAuthority> simpleGrantedAuthorities = new ArrayList<>(List.of(new SimpleGrantedAuthority(role.name())));
+            System.out.println("JWT Role claim: " + claims.get("Role"));
+            Role role = Role.valueOf(claims.get("Role", String.class));
+            List<SimpleGrantedAuthority> simpleGrantedAuthorities =
+                    new ArrayList<>(
+                            List.of(
+                                    new SimpleGrantedAuthority("ROLE_" + role.name())
+                            )
+                    );
             role.getPermessions().forEach(permession ->
                     simpleGrantedAuthorities.add(new SimpleGrantedAuthority(permession.name())));
-            if(!jwtService.isExpired(token)){
+            if (!jwtService.isExpired(token)) {
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
-                        new UsernamePasswordAuthenticationToken(claims.getSubject(),null,simpleGrantedAuthorities);
+                        new UsernamePasswordAuthenticationToken(claims.getSubject(), null, simpleGrantedAuthorities);
                 usernamePasswordAuthenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
 
@@ -45,8 +52,8 @@ public class JWT_Filter extends OncePerRequestFilter {
 
 
         }
-        filterChain.doFilter(request,response);
-        
+        filterChain.doFilter(request, response);
+
     }
 
 }
